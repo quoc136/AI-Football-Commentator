@@ -1,148 +1,91 @@
 # AI Football Commentator (AIFC)
 
-**Next-generation AI-powered football commentary.**
+**Real-time AI-powered football commentary.**
 
-Developed by **Quốc Nguyễn**
+AIFC is an independent, open-source project designed to bring dynamic, context-aware football commentary to compatible football games.
 
-## Overview
+Created and maintained by Quốc Nguyễn.
 
-AI Football Commentator (AIFC) is an independent software project designed to bring dynamic, context-aware, real-time AI commentary to football simulation games.
+## Features
 
-Unlike traditional scripted commentary systems, AIFC aims to understand match events, player identities, team performance, and match context to generate natural and immersive football commentary.
+- Real-time football event processing.
+- Player and team identification.
+- Match statistics and contextual analysis.
+- Dynamic commentary scheduling.
+- Multilingual commentary support.
+- Modular AI provider architecture.
+- Performance-oriented design.
+- Offline development environment.
 
-## Core Features
+## Project Status
 
-- Real-time match event processing
-- Dynamic AI-generated commentary
-- Player and team identification
-- Starting lineup announcements
-- Goal and substitution commentary
-- Match statistics and performance analysis
-- Extra-time and penalty shootout commentary
-- Context-aware storytelling
-- Multilingual commentary
-- Real-time AI voice generation
-- Performance-oriented architecture
+AIFC is currently under active development.
 
-Some features remain experimental and are undergoing gameplay validation.
+The backend and offline development demo are available. Public live-game installation, desktop integration, and additional AI providers are still being developed.
 
-## AI Modes
+## Quick Start
 
-### AIFC Native — Planned
+### Requirements
 
-A dedicated football commentary AI model designed and optimized specifically for AIFC.
+- Windows
+- Python
+- Git
+- Internet connection for initial dependency installation
 
-### Custom AI
+### Installation
 
-A flexible AI integration system designed to support compatible external and local AI models.
+Clone this repository and open PowerShell in the project directory.
 
-Gemini Live integration is currently under development and testing. Ollama integration is planned.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1 -Development
+```
 
-## Architecture
+### Run the Offline Demo
 
-Game Integration → Event Processing → Match Intelligence → Commentary Scheduler → AI Engine → Audio Output
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run_demo.ps1
+```
+
+The offline demo uses synthetic match data. No football game, proprietary database, AI model, or API key is required.
+
+### Run Tests
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run_tests.ps1
+```
+
+### Check Environment
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\check_environment.ps1
+```
 
 ## Technology Stack
 
 ### Core Technologies
 
-- Python — Backend and commentary engine
-- Lua — Game integration and event capture
-- FastAPI — Backend API
-- SQLite — Local data storage
-- Pytest — Automated testing
+- Python
+- Lua
+- FastAPI
+- SQLite
+- Pydantic
+- Pytest
 
 ### AI Architecture
 
 - Modular AI Provider Interface
-- Provider-independent commentary engine
-- Configurable AI models and languages
+- Configurable AI models
+- Multilingual commentary
+- Provider-independent match processing
 
-### Optional Experimental Integrations
-
-- Google Gemini Live API
-
-Third-party AI integrations are optional, disabled by default, and subject to their respective terms of service.
+Third-party AI integrations are optional, disabled by default, and subject to their respective terms.
 
 ### Planned Technologies
 
-- PySide6 — Desktop companion application
-- Ollama — Local AI inference
+- PySide6
+- Ollama
 - Local Text-to-Speech
-- PyInstaller — Windows application packaging
-
-### Licensing
-
-AIFC is licensed under GPL-3.0-or-later.
-
-Third-party libraries, AI models, services, and game assets remain subject to their respective licenses and terms.
-
-## Development Status
-
-**Current development milestone: V376**
-
-AIFC is currently in active development and is not yet considered a production-ready application.
-
-## Roadmap
-
-- [x] Core backend architecture
-- [x] Real-time event processing foundation
-- [x] Match context engine
-- [x] Player identity resolution foundation
-- [x] AI commentary integration
-- [x] Multilingual configuration
-- [x] Complete extra-time and shootout validation
-- [ ] Desktop companion application
-- [ ] Ollama integration
-- [ ] AIFC Native model
-- [ ] Performance optimization and compatibility testing
-- [ ] Public release
-
-## Author
-
-**Quốc Nguyễn**
-
-Project Creator & Developer
-
-## Contributing
-
-Community contributions are welcome!
-
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request.
-
-See [CONTRIBUTORS.md](CONTRIBUTORS.md) for project contributors.
-
-## Disclaimer
-
-AIFC is an independent open-source project and is not affiliated with, endorsed by, or sponsored by KONAMI.
-
-Third-party software, trademarks, and game assets remain subject to their respective licenses and ownership.
-
-## Support the Project
-
-AI Football Commentator (AIFC) is free and open-source software.
-
-If you enjoy the project and would like to support its continued development, voluntary donations are greatly appreciated.
-
-Donations support independent software development, research, testing, and maintenance.
-
-Donations are entirely optional and are not required to access or use AIFC.
-
-## Quick Start — Offline Demo
-
-AIFC provides an offline development demo using synthetic football match events.
-
-No game installation, proprietary game database, AI API key, or live capture is required.
-
-```bash
-git clone YOUR_REPOSITORY_URL
-cd AI-Football-Commentator/backend
-python -m app.demo
-```
-
-The demo demonstrates match context processing, event statistics, commentary scheduling, and AI request generation.
-
-Live game integration and AI audio playback require additional configuration.
+- PyInstaller
 
 ## Documentation
 
@@ -150,7 +93,37 @@ Live game integration and AI audio playback require additional configuration.
 - [System Architecture](docs/ARCHITECTURE.md)
 - [Third-Party License Review](docs/THIRD_PARTY_REVIEW.md)
 - [Contribution Guide](CONTRIBUTING.md)
+- [Contributors](CONTRIBUTORS.md)
+- [Changelog](CHANGELOG.md)
 
-## Project Status
+## Contributing
 
-AIFC is currently under active development. Offline development is supported, while public live-game installation and additional AI providers are being prepared.
+Community contributions are welcome.
+
+AIFC aims to provide an extensible platform for football commentary, AI integration, and game event processing.
+
+Please read the contribution guidelines before submitting changes.
+
+## Support the Project
+
+AIFC is free and open-source software.
+
+Voluntary donations are welcome to support independent development, research, testing, and maintenance.
+
+Donations are entirely optional and are not required to access or use AIFC.
+
+## License
+
+AIFC is licensed under GPL-3.0-or-later.
+
+Copyright © 2026 Quốc Nguyễn and AIFC contributors.
+
+See [LICENSE](LICENSE) for details.
+
+Third-party libraries, AI models, services, and game assets remain subject to their respective licenses and terms.
+
+## Disclaimer
+
+AIFC is an independent community project and is not affiliated with, endorsed by, or sponsored by KONAMI or other third-party service providers.
+
+Proprietary game files, extracted game databases, commercial assets, and private credentials are not distributed as part of this project.
