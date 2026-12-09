@@ -1,20 +1,13 @@
-# ============================================================
 # AI Football Commentator (AIFC)
 # Copyright (c) 2026 Quốc Nguyễn
-#
-# Project Creator: Quốc Nguyễn
 # SPDX-License-Identifier: GPL-3.0-or-later
-#
-# Licensed under the GNU General Public License,
-# version 3 or any later version.
-# See LICENSE for details.
-# ============================================================
 
 """Optional pre-generated PCM reactions; no network on cache hits."""
 import asyncio, hashlib, json, os, wave
 from pathlib import Path
 from contextlib import aclosing
-from .native_audio import AIConfig, GeminiAudio, AudioChunk
+from .providers.registry import create_provider
+from .native_audio import AIConfig, AudioChunk
 
 LINES = {'kickoff':'Trận đấu chính thức bắt đầu!', 'corner':'Phạt góc!', 'freekick':'Một quả đá phạt!', 'penalty':'Phạt đền!', 'post':'Trúng cột dọc!', 'bar':'Trúng xà ngang!', 'saved':'Thủ môn cứu thua!', 'wide':'Không trúng đích!', 'shot':'Dứt điểm!', 'goal':'Vàoooo!', 'halftime':'Hết hiệp một!', 'fulltime':'Trận đấu kết thúc!', 'secondhalf':'Hiệp hai bắt đầu!'}
 
@@ -59,11 +52,11 @@ class ReactionCache:
             f.setnchannels(1); f.setsampwidth(2); f.setframerate(rate); f.writeframes(pcm)
         os.replace(tmp,path)
 
-async def prepare(config):
+async def prepare(config, *, confirmed=False):
     if config.language not in ("vi", "en"):
         raise ValueError("Reaction cache currently supports vi and en only; live commentary remains available.")
     lines = LINES if config.language == "vi" else EN_LINES
-    cache=ReactionCache(config); audio=GeminiAudio(config)
+    cache=ReactionCache(config); audio=create_provider(config, confirmed=confirmed)
     try:
         for key,line in lines.items():
             if cache.get(key): continue
@@ -80,4 +73,4 @@ if __name__=='__main__':
     import argparse
     p=argparse.ArgumentParser(); p.add_argument('--ai-config',default='config/ai_config.json'); p.add_argument('--confirm-free-tier',action='store_true'); a=p.parse_args()
     if not a.confirm_free_tier: p.error('Verify provider quota first')
-    asyncio.run(prepare(AIConfig.load(a.ai_config)))
+    asyncio.run(prepare(AIConfig.load(a.ai_config), confirmed=a.confirm_free_tier))

@@ -1,14 +1,6 @@
-# ============================================================
 # AI Football Commentator (AIFC)
 # Copyright (c) 2026 Quốc Nguyễn
-#
-# Project Creator: Quốc Nguyễn
 # SPDX-License-Identifier: GPL-3.0-or-later
-#
-# Licensed under the GNU General Public License,
-# version 3 or any later version.
-# See LICENSE for details.
-# ============================================================
 
 """Single active match consumer; no historical replay or handshake."""
 import json
@@ -298,7 +290,7 @@ def main():
         if args.native_audio:
             import asyncio
             from .live_commentary import run
-            asyncio.run(run(engine, args.ai_config))
+            asyncio.run(run(engine, args.ai_config, confirmed=args.confirm_free_tier))
             return
         while True:
             engine.poll()

@@ -44,18 +44,38 @@ Game Integration → Event Processing → Match Intelligence → Commentary Sche
 
 ## Technology Stack
 
-- Python
-- Lua
-- FastAPI
-- Gemini Live API
-- SQLite
-- Pytest
+### Core Technologies
 
-Planned desktop technologies:
+- Python — Backend and commentary engine
+- Lua — Game integration and event capture
+- FastAPI — Backend API
+- SQLite — Local data storage
+- Pytest — Automated testing
 
-- PySide6
-- Ollama
-- PyInstaller
+### AI Architecture
+
+- Modular AI Provider Interface
+- Provider-independent commentary engine
+- Configurable AI models and languages
+
+### Optional Experimental Integrations
+
+- Google Gemini Live API
+
+Third-party AI integrations are optional, disabled by default, and subject to their respective terms of service.
+
+### Planned Technologies
+
+- PySide6 — Desktop companion application
+- Ollama — Local AI inference
+- Local Text-to-Speech
+- PyInstaller — Windows application packaging
+
+### Licensing
+
+AIFC is licensed under GPL-3.0-or-later.
+
+Third-party libraries, AI models, services, and game assets remain subject to their respective licenses and terms.
 
 ## Development Status
 
@@ -84,14 +104,6 @@ AIFC is currently in active development and is not yet considered a production-r
 
 Project Creator & Developer
 
-## License
-
-AI Football Commentator (AIFC) is licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
-
-Copyright (c) 2026 Quốc Nguyễn and respective contributors.
-
-See [LICENSE](LICENSE) for details.
-
 ## Contributing
 
 Community contributions are welcome!
@@ -105,3 +117,13 @@ See [CONTRIBUTORS.md](CONTRIBUTORS.md) for project contributors.
 AIFC is an independent open-source project and is not affiliated with, endorsed by, or sponsored by KONAMI.
 
 Third-party software, trademarks, and game assets remain subject to their respective licenses and ownership.
+
+## Support the Project
+
+AI Football Commentator (AIFC) is free and open-source software.
+
+If you enjoy the project and would like to support its continued development, voluntary donations are greatly appreciated.
+
+Donations support independent software development, research, testing, and maintenance.
+
+Donations are entirely optional and are not required to access or use AIFC.

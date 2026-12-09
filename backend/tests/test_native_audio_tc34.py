@@ -1,14 +1,6 @@
-# ============================================================
 # AI Football Commentator (AIFC)
 # Copyright (c) 2026 Quốc Nguyễn
-#
-# Project Creator: Quốc Nguyễn
 # SPDX-License-Identifier: GPL-3.0-or-later
-#
-# Licensed under the GNU General Public License,
-# version 3 or any later version.
-# See LICENSE for details.
-# ============================================================
 
 import asyncio
 import json
@@ -22,7 +14,7 @@ TASK = {'topic':'event','payload':{'event_type':'GOAL_UNKNOWN','player_name':Non
 
 def test_default_config():
     c=AIConfig.load(ROOT/'config/ai_config.json')
-    assert c.model=='gemini-4-live' and c.voice=='Puck'
+    assert not c.enabled and c.provider=='disabled'
     assert 'GOAL_UNKNOWN' in c.system_instruction
     assert 'VÀO' in c.prompt
 
@@ -35,7 +27,7 @@ def test_custom_prompt(tmp_path):
     with pytest.raises(ValueError): AIConfig.load(p)
 
 def test_payload():
-    assert json.loads(request_text(TASK))=={'topic':'event','facts':TASK['payload']}
+    assert json.loads(request_text(TASK))=={'topic':'event','facts':TASK['payload'],'commentary_language':'Vietnamese'}
 
 class Fake:
     def __init__(self, complete=True, go=False):

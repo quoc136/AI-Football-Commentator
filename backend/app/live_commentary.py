@@ -1,14 +1,6 @@
-# ============================================================
 # AI Football Commentator (AIFC)
 # Copyright (c) 2026 Quốc Nguyễn
-#
-# Project Creator: Quốc Nguyễn
 # SPDX-License-Identifier: GPL-3.0-or-later
-#
-# Licensed under the GNU General Public License,
-# version 3 or any later version.
-# See LICENSE for details.
-# ============================================================
 
 """Opt-in live commentary runner. One asyncio loop; PortAudio callback only.
 No network or audio work in the game capture path.
@@ -18,7 +10,8 @@ import time
 from copy import deepcopy
 import re
 from contextlib import aclosing
-from .native_audio import AIConfig, GeminiAudio
+from .providers.registry import create_provider
+from .native_audio import AIConfig
 from .fast_reaction import ReactionCache, reaction
 
 
@@ -239,8 +232,8 @@ class LiveCommentary:
             await self.safe_close()
 
 
-async def run(engine, config_path):
-    runner = LiveCommentary(engine, GeminiAudio(AIConfig.load(config_path)))
+async def run(engine, config_path, *, confirmed=False):
+    runner = LiveCommentary(engine, create_provider(AIConfig.load(config_path), confirmed=confirmed))
     try:
         while True:
             await runner.tick()
