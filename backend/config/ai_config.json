@@ -1,0 +1,6 @@
+{
+  "model": "gemini-4-live",
+  "voice": "Puck",
+  "prompt_file": "prompts/default.txt",
+  "language": "en"
+}

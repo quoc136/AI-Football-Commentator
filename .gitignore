@@ -1,0 +1,167 @@
+
+# ============================================================
+# AI Football Commentator (AIFC)
+# ============================================================
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# Research and reverse engineering
+research/
+reverse_engineering/
+memory_dumps/
+captures/
+dumps/
+
+# Game databases and extracted data
+db/
+database/
+databases/
+pesdb/
+data/
+extracted/
+decoded/
+
+*.db
+*.sqlite
+*.sqlite3
+*.bin
+*.raw
+*.cpk
+*.dat
+
+player_profiles*.json
+team_profiles*.json
+coach_profiles*.json
+prematch_roster*.json
+
+# Game executables and libraries
+*.exe
+*.dll
+*.asi
+*.dmp
+*.pdb
+
+# Game assets
+game_assets/
+assets/game/
+kits/
+faces/
+stadiums/
+logos/
+
+# Runtime and logs
+runtime/
+logs/
+*.log
+*.jsonl
+native_clock*.csv
+native_events*
+
+# Audio cache
+audio_cache/
+*.pcm
+*.wav
+*.mp3
+*.awb
+*.acb
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.json
+credentials.json
+api_keys.json
+
+# AI models
+models/
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+
+# Build output
+build/
+dist/
+
+# IDE
+.idea/
+.vscode/
+
+# Backup and archives
+backup/
+backups/
+*.bak
+*.zip
+*.rar
+*.7z
+
+# Operating system
+Thumbs.db
+.DS_Store
+
+# AIFC internal research reports
+/reports/
+/analyze_coach_records.txt
+/formation_block_comparison.txt
+/formation_coordinates_report.txt
+/formation_groups_report.txt
+/inspect_coach.txt
+/tactics_entries_report.txt
+/tactics_exceptions.txt
+/team_rosters.csv
+/team_tactics_report.txt
+
+# Generated audio cache
+reaction_cache/
+
+# ==========================================
+# AIFC INTERNAL RESEARCH
+# ==========================================
+
+/research/
+/reports/
+/tools/
+/sider/
+
+# Research reports
+/analyze_coach_records.txt
+/formation_block_comparison.txt
+/formation_coordinates_report.txt
+/formation_groups_report.txt
+/inspect_coach.txt
+/tactics_entries_report.txt
+/tactics_exceptions.txt
+/team_rosters.csv
+/team_tactics_report.txt
+
+# Benchmark results
+/backend/benchmark*.json
+/backend/check_thinking_results.json
+
+# Captured match data
+/backend/realtime_events*.json
+
+# Generated audio cache
+reaction_cache/
+
+# Restore Python source modules
+!/backend/app/models/
+/backend/app/models/*
+!/backend/app/models/*.py
+
+!/backend/app/pesdb/
+/backend/app/pesdb/*
+!/backend/app/pesdb/*.py
+
