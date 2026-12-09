@@ -1,9 +1,12 @@
-# Desktop development (V379 phase 1)
-From the repository root, after running setup.ps1:
+# Desktop development (V379 Phase 2)
+
+From the repository root, after setup:
 
 ```powershell
 .\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements-desktop.txt
 powershell -NoProfile -ExecutionPolicy Bypass -File .\run_desktop.ps1
 ```
 
-Run offline demo and Check environment execute the existing backend commands in a separate process. Stop task terminates that process. No AI requests, live capture, model selection or audio playback are implemented here. AIFC Native is disabled; Custom AI is a preview. No installer is included. PySide6/Qt license notices and distribution obligations must be reviewed before bundling.
+Dashboard displays synthetic demo results. Game displays local prerequisite checks, not live connectivity. Logs retains backend output. Stop task terminates the current offline subprocess. AI Engine, Audio, Performance and Settings are previews only. No external AI calls, live capture, audio playback or installer are implemented. Review Qt/PySide6 distribution obligations before bundling.
+
+Test on Windows: run demo, verify 1:0 and mock commentary, check environment, inspect Logs, repeat both tasks, close the window. No game or API key is required.
