@@ -1,15 +1,3 @@
-# ============================================================
-# AI Football Commentator (AIFC)
-# Copyright (c) 2026 Quốc Nguyễn
-#
-# Project Creator: Quốc Nguyễn
-# SPDX-License-Identifier: GPL-3.0-or-later
-#
-# Licensed under the GNU General Public License,
-# version 3 or any later version.
-# See LICENSE for details.
-# ============================================================
-
 
 import struct
 
@@ -22,6 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DATABASE_DIR = PROJECT_ROOT / "pesdb" / "decoded"
 
 STADIUM_RECORD_SIZE = 392
+REQUIRED_FILES = ("Coach.raw", "Player.raw", "Team.raw", "PlayerAssignment.raw", "Tactics.raw", "TacticsFormation.raw")
 
 
 class PESDatabase:
@@ -232,6 +221,10 @@ class PESDatabase:
     # ==============================================
 
     def load(self):
+
+        missing = [name for name in REQUIRED_FILES if not (self.database_dir / name).is_file()]
+        if missing:
+            raise FileNotFoundError(f"Local game database missing in {self.database_dir}: {', '.join(missing)}. See docs/INSTALLATION.md; use python -m app.demo for offline development.")
 
         self.load_coaches()
         self.load_players()

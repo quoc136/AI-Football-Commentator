@@ -284,7 +284,11 @@ def main():
     if args.native_audio and not args.confirm_free_tier: p.error("Verify provider quota before enabling audio")
     knowledge=None
     if args.knowledge: print('KNOWLEDGE_DISABLED: model-native storytelling', flush=True)
-    engine=SingleMatch(args.runtime,PlayerProfileResolver(),knowledge=knowledge)
+    try:
+        profiles = PlayerProfileResolver()
+    except FileNotFoundError as exc:
+        p.error(str(exc))
+    engine=SingleMatch(args.runtime,profiles,knowledge=knowledge)
     previous=None
     try:
         if args.native_audio:

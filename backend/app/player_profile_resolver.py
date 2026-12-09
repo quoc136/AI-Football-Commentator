@@ -1,15 +1,3 @@
-# ============================================================
-# AI Football Commentator (AIFC)
-# Copyright (c) 2026 Quốc Nguyễn
-#
-# Project Creator: Quốc Nguyễn
-# SPDX-License-Identifier: GPL-3.0-or-later
-#
-# Licensed under the GNU General Public License,
-# version 3 or any later version.
-# See LICENSE for details.
-# ============================================================
-
 """Read-only lookup of registered player positions."""
 import json
 from pathlib import Path
@@ -18,7 +6,10 @@ DEFAULT_PATH = Path(__file__).resolve().parents[1] / 'data' / 'player_profiles.j
 
 class PlayerProfileResolver:
     def __init__(self, path=DEFAULT_PATH):
-        data = json.loads(Path(path).read_text(encoding='utf-8'))
+        path = Path(path)
+        if not path.is_file():
+            raise FileNotFoundError(f'Local player profiles missing: {path}. See docs/INSTALLATION.md; use python -m app.demo for offline development.')
+        data = json.loads(path.read_text(encoding='utf-8'))
         if data['schema_version'] != 1 or len(data['players']) != data['player_count']:
             raise ValueError('Invalid player profile database')
         self._players = data['players']

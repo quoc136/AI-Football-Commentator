@@ -127,3 +127,30 @@ If you enjoy the project and would like to support its continued development, vo
 Donations support independent software development, research, testing, and maintenance.
 
 Donations are entirely optional and are not required to access or use AIFC.
+
+## Quick Start — Offline Demo
+
+AIFC provides an offline development demo using synthetic football match events.
+
+No game installation, proprietary game database, AI API key, or live capture is required.
+
+```bash
+git clone YOUR_REPOSITORY_URL
+cd AI-Football-Commentator/backend
+python -m app.demo
+```
+
+The demo demonstrates match context processing, event statistics, commentary scheduling, and AI request generation.
+
+Live game integration and AI audio playback require additional configuration.
+
+## Documentation
+
+- [Installation Guide](docs/INSTALLATION.md)
+- [System Architecture](docs/ARCHITECTURE.md)
+- [Third-Party License Review](docs/THIRD_PARTY_REVIEW.md)
+- [Contribution Guide](CONTRIBUTING.md)
+
+## Project Status
+
+AIFC is currently under active development. Offline development is supported, while public live-game installation and additional AI providers are being prepared.
