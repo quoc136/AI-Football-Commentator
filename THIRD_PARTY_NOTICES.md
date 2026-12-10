@@ -1,4 +1,4 @@
-﻿# Third-Party Notices
+# Third-Party Notices
 
 AI Football Commentator (AIFC) is licensed under
 GPL-3.0-or-later.
@@ -44,3 +44,7 @@ license texts or copyright notices.
 | uvicorn           | 0.56.0     | BSD-3-Clause                                  | https://uvicorn.dev/                                                               |
 | watchfiles        | 1.3.0      | MIT; MIT License                              | https://github.com/samuelcolvin/watchfiles                                         |
 | websockets        | 17.4       | BSD-3-Clause                                  | https://github.com/python-websockets/websockets                                    |
+
+## Desktop Dependencies — Inventory Pending
+
+PySide6 is used by the optional desktop development build. The December 9 inventory above predates desktop dependencies and must not be treated as complete. Record exact installed PySide6, Qt-related and transitive package versions, licenses and notices before distribution. See [Third-Party Review](docs/THIRD_PARTY_REVIEW.md).

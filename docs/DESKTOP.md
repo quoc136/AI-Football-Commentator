@@ -1,4 +1,4 @@
-# Desktop development (V379 Phase 2)
+# Desktop development (V379 Phase 4.1)
 
 From the repository root, after setup:
 
@@ -7,6 +7,22 @@ From the repository root, after setup:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\run_desktop.ps1
 ```
 
-Dashboard displays synthetic demo results. Game displays local prerequisite checks, not live connectivity. Logs retains backend output. Stop task terminates the current offline subprocess. AI Engine, Audio, Performance and Settings are previews only. No external AI calls, live capture, audio playback or installer are implemented. Review Qt/PySide6 distribution obligations before bundling.
+Dashboard displays synthetic demo results. Game displays local prerequisite checks, not live connectivity. Logs retains backend output. Stop task terminates the current offline subprocess. Audio, Performance and Settings are previews; AI Engine now has a configuration page (see Phase 4.1). Desktop does not start external AI calls, capture or audio playback; no installer is available. Review Qt/PySide6 distribution obligations before bundling.
 
 Test on Windows: run demo, verify 1:0 and mock commentary, check environment, inspect Logs, repeat both tasks, close the window. No game or API key is required.
+
+## Phase 3: runtime monitor
+
+Select Monitor live runtime on Dashboard. Game page allows selecting the runtime directory (default: repository/runtime). Start the game with your existing authorized capture setup. The monitor reads match.json and incremental lifecycle.jsonl only, at one-second intervals. It does not start capture or AI. Old active metadata is marked stale after five seconds; ended captures are historical, not live. Team IDs are displayed until name resolution is implemented. Penalty scores remain separate from match scores. No shots, possession or player names are inferred from lifecycle. Large journals catch up in bounded chunks. Run offline demo stops monitoring. No runtime data is distributed.
+
+## Phase 4.1: AI settings
+
+Open AI Engine to configure provider, model, voice, commentary language and custom prompt. Save Settings persists configuration; Reset Prompt clears custom instructions. Vietnamese is the default; English is the other language. The interface remains English.
+
+These settings are not yet connected to live AI. Local AI options visible in this development build are placeholders and are not supported. The next phase targets external AI only. Do not enter secrets into unverified configuration storage. Secure credential handling, connection tests, dynamic prompt updates and automatic cache switching remain pending.
+
+Development tests (from repository root):
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m pytest -q tests/test_ai_settings.py tests/test_runtime_monitor.py
+```

@@ -12,16 +12,30 @@ Created and maintained by Quốc Nguyễn.
 - Player and team identification.
 - Match statistics and contextual analysis.
 - Dynamic commentary scheduling.
-- Multilingual commentary support.
+- Vietnamese and English commentary prototypes.
 - Modular AI provider architecture.
 - Performance-oriented design.
 - Offline development environment.
 
 ## Project Status
 
-AIFC is currently under active development.
+AIFC is currently under active development and has not yet reached its first stable public release.
 
-The backend and offline development demo are available. Public live-game installation, desktop integration, and additional AI providers are still being developed.
+The core match-processing backend, native event capture, player identification, commentary scheduling, and offline development environment have been implemented.
+
+Current development focuses on:
+
+- Desktop companion application.
+- External AI service integration.
+- Custom commentary instructions.
+- Vietnamese and English commentary.
+- Automatic fast reaction audio caching.
+- Real-time commentary and audio playback.
+- Performance optimization.
+
+Custom local AI integration and the dedicated AIFC Native commentary model are planned for future development and are not currently supported.
+
+See [ROADMAP.md](ROADMAP.md) for detailed development progress and upcoming milestones.
 
 ## Quick Start
 
@@ -60,6 +74,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\run_tests.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\check_environment.ps1
 ```
 
+### Run the Desktop Development Build
+
+See [Desktop Development](docs/DESKTOP.md) for optional desktop dependencies and startup instructions. Live AI audio is not yet available through the desktop application.
+
 ## Technology Stack
 
 ### Core Technologies
@@ -70,20 +88,28 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\check_environment.ps1
 - SQLite
 - Pydantic
 - Pytest
+- PySide6 (desktop)
 
 ### AI Architecture
 
+The following capabilities are development targets; live desktop AI and audio integration are not yet complete.
+
 - Modular AI Provider Interface
-- Configurable AI models
-- Multilingual commentary
+- External AI service integration
+- Configurable AI models and voices
+- Vietnamese and English commentary
+- Custom commentary instructions
 - Provider-independent match processing
+
+AIFC is designed to connect to compatible external AI services without depending on a specific AI provider.
 
 Third-party AI integrations are optional, disabled by default, and subject to their respective terms.
 
+Local AI integration and the dedicated AIFC Native commentary model are planned for future releases.
+
 ### Planned Technologies
 
-- PySide6
-- Ollama
+- Local AI runtime
 - Local Text-to-Speech
 - PyInstaller
 
@@ -91,6 +117,8 @@ Third-party AI integrations are optional, disabled by default, and subject to th
 
 - [Installation Guide](docs/INSTALLATION.md)
 - [System Architecture](docs/ARCHITECTURE.md)
+- [Desktop Development](docs/DESKTOP.md)
+- [Development Roadmap](ROADMAP.md)
 - [Third-Party License Review](docs/THIRD_PARTY_REVIEW.md)
 - [Contribution Guide](CONTRIBUTING.md)
 - [Contributors](CONTRIBUTORS.md)
