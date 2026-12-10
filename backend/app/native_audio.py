@@ -114,8 +114,13 @@ def request_text(task, language="vi"):
         kind = payload.get('event_type')
         if kind in ('SHOOTOUT_GOAL','SHOOTOUT_MISS'):
             envelope['delivery_instruction'] = 'React immediately to the completed shootout kick: celebrate success or exclaim that it did not go in. Use supplied shootout score, not match score. Do not invent the cause of a miss or declare a winner before official result. One short emotional sentence.'
-        elif kind == 'GOAL' and attrs.get('own_goal') is True:
-            envelope['delivery_instruction'] = 'Explicitly announce an own goal. The actor team conceded and scoring_team benefits. Never credit the actor with a normal goal. Use the supplied name only if reliable.'
+        elif kind == 'GOAL':
+            # Goal events can arrive before the lifecycle scoreboard updates.
+            # Do not send a potentially stale score for immediate celebration.
+            envelope.pop('current_match', None)
+            envelope['delivery_instruction'] = 'Celebrate the confirmed goal briefly. Do not announce any numeric score or infer a score from earlier turns.'
+        if kind == 'GOAL' and attrs.get('own_goal') is True:
+            envelope['delivery_instruction'] = 'Explicitly announce an own goal. The actor team conceded and scoring_team benefits. Never credit the actor with a normal goal. Use the supplied name only if reliable. Do not announce a numeric score.'
     if task['topic'] == 'extra_analysis':
         envelope['delivery_instruction'] = 'Analyze the current extra-time match using supplied score, clock, shots and reliable statistics. Discuss pressure and remaining opportunity, not biographies. One or two short sentences, no poetry, no invented possession or fatigue.'
     if task['topic'] == 'fulltime':

@@ -2,7 +2,8 @@
 import json
 from pathlib import Path
 
-DEFAULT_PATH = Path(__file__).resolve().parents[1] / 'data' / 'player_profiles.json'
+from .release_paths import PROJECT_ROOT
+DEFAULT_PATH = PROJECT_ROOT / 'backend' / 'data' / 'player_profiles.json'
 
 class PlayerProfileResolver:
     def __init__(self, path=DEFAULT_PATH):

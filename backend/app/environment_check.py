@@ -2,13 +2,13 @@
 # Copyright (c) 2026 Quốc Nguyễn
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Report local prerequisites without opening game files or calling AI."""
-from pathlib import Path
+from .release_paths import PROJECT_ROOT
 from .pesdb.loader import DATABASE_DIR, REQUIRED_FILES
 from .player_profile_resolver import DEFAULT_PATH
 
 
 def report():
-    runtime = Path(__file__).resolve().parents[2] / 'runtime'
+    runtime = PROJECT_ROOT / 'runtime'
     return {'missing_database_files': [str(DATABASE_DIR / n) for n in REQUIRED_FILES if not (DATABASE_DIR / n).is_file()],
             'player_profiles_present': DEFAULT_PATH.is_file(),
             'runtime_directory_present': runtime.is_dir(),

@@ -165,3 +165,31 @@ reaction_cache/
 /backend/app/pesdb/*
 !/backend/app/pesdb/*.py
 
+# Python
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+
+# Build artifacts
+build/
+dist/
+
+# Runtime data
+runtime/
+
+# Game database
+pesdb/decoded/
+backend/data/player_profiles.json
+
+# Generated audio
+backend/config/reaction_cache/
+
+# Credentials
+.env
+.env.*
+*.key
+
+# Logs and crash dumps
+*.log
+*.dmp

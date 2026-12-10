@@ -1,0 +1,7 @@
+# V380 Windows internal beta
+
+Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\build_release.ps1 -InstallDependencies` from the repository root. The build runs Desktop tests and frozen offline smoke tests. The console is retained for diagnostics. Keep the entire dist/AIFC directory together. Do not publish this beta yet; dependency redistribution notices and backend regression failures require review.
+
+After building, copy your own local `backend/data/player_profiles.json` to `dist/AIFC/backend/data/player_profiles.json` and your own `pesdb/decoded` files to `dist/AIFC/pesdb/decoded`. Do not add these to a public archive. Keep your existing compatible capture installation unchanged; select its actual runtime directory in the Game page. No capture installer is bundled. Configure the supported external provider in AI Engine, test connection, then start commentary in Audio. Requests may incur charges. The frozen reaction cache is stored in LOCALAPPDATA/AIFC/reaction_cache; existing source-mode caches are not migrated automatically. Settings and logs remain in their existing user locations.
+
+The build includes the default prompt, provider SDK and audio dependencies. It does not bundle game assets, credentials, runtime captures, or local models. Test the executable on Windows before distributing. PyInstaller does not guarantee every optional Qt module is collected; this beta does not deliberately exclude Qt modules. Verify audio device enumeration and actual gameplay. The build ZIP is created before copying local game data.
