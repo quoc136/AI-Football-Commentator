@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import asyncio
-from backend.app.providers.catalog import get_provider, create_audio_provider
+from app.providers.catalog import get_provider, create_audio_provider
 
 async def probe(provider, values, language, *, factory=None):
     spec = get_provider(provider)

@@ -3,7 +3,7 @@ import asyncio
 from PySide6.QtCore import QThread, Signal
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QFormLayout, QComboBox,
     QLineEdit, QPlainTextEdit, QLabel, QPushButton, QHBoxLayout, QMessageBox)
-from backend.app.providers.catalog import PROVIDERS, get_provider
+from app.providers.catalog import PROVIDERS, get_provider
 from .ai_connection import probe
 from .ai_settings import load, save, settings_path, DEFAULTS
 

@@ -17,16 +17,17 @@ from .fast_reaction import ReactionCache, reaction
 
 class Speaker:
     """Bounded PCM buffer; callback consumes only while PLAY is enabled."""
-    def __init__(self, rate):
+    def __init__(self, rate, device=None, volume=lambda: 1.0):
         import sounddevice as sd
         import threading
         self.lock = threading.Lock()
+        self.volume = volume
         self.buffer = bytearray()
         self.limit = rate * 2 * 20
         self.play = False
         self.last_output = 0.0
         self.stream = sd.RawOutputStream(samplerate=rate, channels=1,
-            dtype='int16', blocksize=max(1, rate//50), callback=self.callback)
+            dtype='int16', device=device, blocksize=max(1, rate//50), callback=self.callback)
         try: self.stream.start()
         except BaseException:
             self.stream.close()
@@ -36,7 +37,13 @@ class Speaker:
         # A single producer and callback share the buffer under a short lock.
         with self.lock:
             n = min(len(outdata), len(self.buffer)) if self.play else 0
-            outdata[:] = bytes(self.buffer[:n]) + bytes(len(outdata)-n)
+            pcm = bytes(self.buffer[:n])
+            gain = max(0.0, min(1.0, self.volume()))
+            if n and gain != 1.0:
+                from array import array
+                samples = array("h"); samples.frombytes(pcm)
+                pcm = array("h", (int(x*gain) for x in samples)).tobytes()
+            outdata[:] = pcm + bytes(len(outdata)-n)
             if n:
                 del self.buffer[:n]
                 self.last_output = time.monotonic()
@@ -72,6 +79,9 @@ class LiveCommentary:
         self.preconnect = None
         self.last_status = None
         self.last_usage = None
+        self.report = lambda message: print(message, flush=True)
+        self.first_pcm_ms = None
+        self.cache_hits = 0
         self.ended_closed = False
         self.cache = ReactionCache(audio.config) if hasattr(audio, "config") else None
 
@@ -86,7 +96,7 @@ class LiveCommentary:
             self.failed_match = mid
         else:
             self.retry_at = time.monotonic() + (60 if code == "429" else min(30, 2 ** min(self.failures, 5)))
-        print("AI_ERROR", type(exc).__name__, "code=" + code, "disabled" if self.failed_match == mid else "cooldown", flush=True)
+        self.report(" ".join(map(str, ("AI_ERROR", type(exc).__name__, "code=" + code, "disabled" if self.failed_match == mid else "cooldown",))))
 
     async def warm(self, mid):
         try:
@@ -98,7 +108,8 @@ class LiveCommentary:
         key = reaction(task)
         cached = self.cache.get(key) if self.cache and key else None
         if cached:
-            print("AI_FAST_REACTION", key, flush=True)
+            self.cache_hits += 1
+            self.report(" ".join(map(str, ("AI_FAST_REACTION", key,))))
             yield cached
             # The next generator iteration runs while the speaker plays the cache.
             if task['topic'] not in ('event','halftime','fulltime'): return
@@ -110,8 +121,13 @@ class LiveCommentary:
         attrs=task['payload'].get('attributes') or {}
         if task['payload'].get('event_type')=='PASS_COMPLETED':
             attrs['receiver_player_name']=re.sub(r'^(?:[^\W\d_]\.\s*)+', '', attrs.get('receiver_player_name') or '').strip()
+        request_start = time.monotonic()
+        first = True
         async with aclosing(self.audio.stream(task)) as chunks:
             async for chunk in chunks:
+                if first:
+                    self.first_pcm_ms = round((time.monotonic()-request_start)*1000)
+                    first = False
                 if cached and chunk.rate != cached.rate: raise RuntimeError('Reaction and AI sample rates differ')
                 yield chunk
 
@@ -124,9 +140,9 @@ class LiveCommentary:
                 async for chunk in chunks:
                     if self.state(task)=='CANCEL': return
                     if not started and time.monotonic() > deadline:
-                        print('AI_DROP_EXPIRED', task['topic'], task['subject'], flush=True)
+                        self.report(" ".join(map(str, ('AI_DROP_EXPIRED', task['topic'], task['subject'],))))
                         return
-                    if not started: print("AI_FIRST_PCM", task["topic"], task["subject"], flush=True)
+                    if not started: self.report(" ".join(map(str, ("AI_FIRST_PCM", task["topic"], task["subject"],))))
                     started = True
                     if self.speaker is None: self.speaker = self.factory(chunk.rate)
                     self.speaker.set_play(self.state(task)=='PLAY')
@@ -145,7 +161,7 @@ class LiveCommentary:
                     usage = getattr(self.audio, "usage", None)
                     if usage:
                         self.last_usage = dict(usage)
-                        print("AI_USAGE_SESSION_SNAPSHOT", self.last_usage, flush=True)
+                        self.report(" ".join(map(str, ("AI_USAGE_SESSION_SNAPSHOT", self.last_usage,))))
                     break
                 await asyncio.sleep(.02)
         except asyncio.CancelledError:
@@ -158,10 +174,10 @@ class LiveCommentary:
             except Exception as exc:
                 delivered = False
                 self.retry_at = time.monotonic() + 5
-                print('AUDIO_CLOSE_ERROR', type(exc).__name__, flush=True)
+                self.report(" ".join(map(str, ('AUDIO_CLOSE_ERROR', type(exc).__name__,))))
             finally:
                 self.speaker = None
-                print("AI_FINISH", task["topic"], task["subject"], "DELIVERED" if delivered else "INTERRUPTED", flush=True)
+                self.report(" ".join(map(str, ("AI_FINISH", task["topic"], task["subject"], "DELIVERED" if delivered else "INTERRUPTED",))))
                 self.engine.finish_commentary(task['match_id'],task['token'],delivered,self.audio.transcript if delivered else '')
 
     async def deliver_bounded(self, task):
@@ -185,7 +201,7 @@ class LiveCommentary:
         mid = self.engine.match_id
         status = self.engine.status
         if (mid,status) != self.last_status:
-            print(f'MATCH={mid} STATUS={status}', flush=True)
+            self.report(" ".join(map(str, (f'MATCH={mid} STATUS={status}',))))
             self.last_status = (mid,status)
         if self.session_match != mid or status in ('WAITING','RESETTING','ERROR'):
             if self.preconnect:
@@ -207,7 +223,7 @@ class LiveCommentary:
         task = self.engine.next_commentary()
         if task:
             self.task = task
-            print("AI_TASK", task["topic"], task["subject"], flush=True)
+            self.report(" ".join(map(str, ("AI_TASK", task["topic"], task["subject"],))))
             self.job = asyncio.create_task(self.deliver_bounded(task))
         elif status == 'ENDED' and not self.ended_closed:
             await self.safe_close()
@@ -217,7 +233,7 @@ class LiveCommentary:
 
     async def safe_close(self):
         try: await self.audio.close()
-        except Exception as exc: print("AI_CLOSE_ERROR", type(exc).__name__, flush=True)
+        except Exception as exc: self.report(" ".join(map(str, ("AI_CLOSE_ERROR", type(exc).__name__,))))
 
     async def close(self):
         try:

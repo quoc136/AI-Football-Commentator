@@ -73,3 +73,12 @@ All notable changes to AI Football Commentator (AIFC) will be documented in this
 - Commentary scheduling.
 - Multilingual commentary support.
 - GPL-3.0-or-later licensing.
+
+## V380 integration preview
+- Added desktop live runner, audio controls, explicit reaction-cache preparation, process CPU measurement and searchable/exportable task logs.
+- Windows end-to-end validation and remaining performance telemetry are pending.
+
+### V380 integration update (unreleased)
+- Fix canonical backend imports from desktop entry point.
+- Add idle reaction preparation, runner diagnostics, first PCM latency, cache metrics, persisted runtime/audio preferences, and bounded rotating logs.
+- Preserve capture and scheduler; Windows end-to-end validation pending.

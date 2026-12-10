@@ -5,7 +5,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from backend.app.providers.catalog import PROVIDERS, get_provider
+from app.providers.catalog import PROVIDERS, get_provider
 
 DEFAULTS = dict(provider='none', model='', voice='', language='vi', custom_prompt='', endpoint='', provider_settings={})
 
