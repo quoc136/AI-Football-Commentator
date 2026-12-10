@@ -26,3 +26,11 @@ Development tests (from repository root):
 ```powershell
 .\backend\.venv\Scripts\python.exe -m pytest -q tests/test_ai_settings.py tests/test_runtime_monitor.py
 ```
+
+## Phase 4.2: external connection test
+
+Select an implemented external provider, enter a compatible model, optional voice and personal API key, then select Test Connection and confirm the external service notice. The optional provider dependencies must already be installed (see Installation Guide). The test opens and closes a provider session without sending match data or requesting audio. Provider charges or quotas may apply. Credentials remain in memory for the current desktop session and are not saved. Local AI is not selectable. Live commentary and persistent credential storage are not implemented in this step.
+
+### Phase 4.2 revision: dynamic native-audio configuration
+
+This supersedes the connection-only probe above. The explicit provider catalog in `backend/app/providers/catalog.py` defines supported providers and text/secret fields. Desktop renders these fields dynamically; only Gemini Live is registered. Other providers require a reviewed adapter and schema. No automatic plugin discovery. Existing settings migrate to per-provider preferences; secret fields are excluded from persistence. Switching providers clears entered credentials. Test Connection now requests a short synthetic audio response after consent, validates PCM chunks, and closes the session; charges may apply. It does not play audio or send match data. Live commentary remains pending. No dependency changes.

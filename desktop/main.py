@@ -5,9 +5,11 @@
 import json
 import sys
 from pathlib import Path
-from PySide6.QtCore import QProcess, Qt
+from PySide6.QtCore import QProcess, Qt, QTimer
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout,
-    QLabel, QPushButton, QPlainTextEdit, QStackedWidget, QListWidget, QFrame)
+    QLabel, QPushButton, QPlainTextEdit, QStackedWidget, QListWidget, QFrame, QFileDialog)
+from .runtime_monitor import RuntimeMonitor
+from .ai_page import AIPage
 
 ROOT = Path(__file__).resolve().parents[1]
 STYLE = '''
@@ -36,7 +38,7 @@ def card(layout):
 
 class Window(QWidget):
     def __init__(self):
-        super().__init__(); self.setWindowTitle('AIFC Desktop — V379 Phase 2'); self.resize(1000, 680)
+        super().__init__(); self.setWindowTitle('AIFC Desktop — V379 Phase 4.1'); self.resize(1000, 680)
         self.setMinimumSize(760, 540); self.setStyleSheet(STYLE)
         root = QVBoxLayout(self); root.setContentsMargins(18,18,18,12)
         root.addWidget(label('AIFC  /  Football Commentator', 'heading'))
@@ -44,7 +46,7 @@ class Window(QWidget):
         self.nav = QListWidget(); self.nav.setFixedWidth(170); body.addWidget(self.nav)
         self.pages = QStackedWidget(); body.addWidget(self.pages, 1)
         self.status = label('Ready • Offline development', 'muted'); root.addWidget(self.status)
-        dash = self.page('Dashboard', 'Offline development dashboard — no live game connection')
+        dash = self.page('Dashboard', 'Read-only runtime monitor and offline demo')
         self.game_status = label('Game: not connected'); self.ai_status = label('AI: disabled • Custom AI preview')
         top = card(dash); top.addWidget(self.game_status); top.addWidget(self.ai_status)
         match = card(dash); self.match_title = label('Waiting for offline demo', 'muted'); match.addWidget(self.match_title)
@@ -55,15 +57,14 @@ class Window(QWidget):
         row = QHBoxLayout(); dash.addLayout(row)
         self.demo = QPushButton('Run offline demo'); self.check = QPushButton('Check environment'); self.stop = QPushButton('Stop task')
         for b in (self.demo,self.check,self.stop): row.addWidget(b)
-        dash.addStretch()
-        game = self.page('Game', 'Local prerequisites — not a live connection test')
-        self.environment = label('Run Check environment to inspect local files.'); card(game).addWidget(self.environment); game.addStretch()
-        ai = self.page('AI Engine', 'Provider selection will be implemented in a later phase.')
-        c = card(ai); c.addWidget(label('AIFC Native — coming soon')); c.addWidget(label('Custom AI — disabled; no external requests')); ai.addStretch()
+        self.live = QPushButton("Monitor live runtime"); dash.addWidget(self.live); dash.addStretch()
+        game = self.page('Game', 'Local prerequisites and runtime monitor')
+        self.environment = label('Run Check environment to inspect local files.'); card(game).addWidget(self.environment); self.runtime_path = label(str(ROOT / "runtime")); game.addWidget(self.runtime_path); choose = QPushButton("Choose runtime directory"); game.addWidget(choose); game.addStretch()
+        ai = self.page('AI Engine', 'External AI configuration'); self.ai_page = AIPage(); ai.addWidget(self.ai_page, 1)
         for title, desc in [('Audio','Voice, language and playback settings are not implemented.'),('Performance','No CPU/GPU monitoring or FPS measurement is implemented.'),('Settings','Configuration editing is planned.')]:
             p = self.page(title, desc); p.addStretch()
         logs = self.page('Logs','Backend process output'); self.log = QPlainTextEdit(); self.log.setReadOnly(True); self.log.document().setMaximumBlockCount(2000); logs.addWidget(self.log,1)
-        about = self.page('About','AI Football Commentator • V379 Phase 2'); c = card(about); c.addWidget(label('Created by Quốc Nguyễn\nGPL-3.0-or-later\nIndependent open-source project\nVoluntary donations are optional.')); link = QLabel('<a style="color:#86efac" href="https://github.com/quoc136/AI-Football-Commentator">GitHub repository</a>'); link.setOpenExternalLinks(True); c.addWidget(link); about.addStretch()
+        about = self.page('About','AI Football Commentator • V379 Phase 4.1'); c = card(about); c.addWidget(label('Created by Quốc Nguyễn\nGPL-3.0-or-later\nIndependent open-source project\nVoluntary donations are optional.')); link = QLabel('<a style="color:#86efac" href="https://github.com/quoc136/AI-Football-Commentator">GitHub repository</a>'); link.setOpenExternalLinks(True); c.addWidget(link); about.addStretch()
         self.nav.currentRowChanged.connect(self.pages.setCurrentIndex); self.nav.setCurrentRow(0)
         self.process = QProcess(self); self.process.setWorkingDirectory(str(ROOT/'backend'))
         self.process.setProcessChannelMode(QProcess.ProcessChannelMode.SeparateChannels)
@@ -71,12 +72,39 @@ class Window(QWidget):
         self.process.finished.connect(self.finished); self.process.errorOccurred.connect(self.failed)
         self.demo.clicked.connect(lambda: self.start('app.demo')); self.check.clicked.connect(lambda: self.start('app.environment_check')); self.stop.clicked.connect(self.process.kill)
         self.output = bytearray(); self.module = ''; self.busy(False)
+        self.monitor = RuntimeMonitor(ROOT / 'runtime'); self.last_snapshot = None
+        self.timer = QTimer(self); self.timer.setInterval(1000); self.timer.timeout.connect(self.refresh_runtime)
+        self.live.clicked.connect(self.toggle_monitor); choose.clicked.connect(self.choose_runtime)
+    def choose_runtime(self):
+        path = QFileDialog.getExistingDirectory(self, 'Select runtime directory', str(self.monitor.directory))
+        if path:
+            self.monitor = RuntimeMonitor(path); self.runtime_path.setText(path); self.last_snapshot = None
+            if self.timer.isActive(): self.refresh_runtime()
+    def toggle_monitor(self):
+        if self.timer.isActive():
+            self.timer.stop(); self.live.setText('Monitor live runtime'); self.game_status.setText('Game: monitoring stopped')
+        else:
+            self.last_snapshot = None; self.timer.start(); self.live.setText('Stop runtime monitor'); self.refresh_runtime()
+    def refresh_runtime(self):
+        snap = self.monitor.poll()
+        if snap == self.last_snapshot: return
+        self.last_snapshot = snap
+        self.game_status.setText('Runtime: '+snap['state'])
+        stats = snap.get('stats', {})
+        self.match_title.setText(f"RUNTIME • Team {snap.get('home_team','—')} vs Team {snap.get('away_team','—')}")
+        self.score.setText(f"{stats.get('home_score','—')} : {stats.get('away_score','—')}")
+        minute, second = stats.get('minute'), stats.get('second')
+        clock = f'{minute}:{second:02d}' if isinstance(minute,int) and isinstance(second,int) else 'Clock unavailable'
+        self.clock.setText(clock+' • '+snap['state']+(' • Reading history' if snap.get('catching_up') else ''))
+        self.stats.setText(f"Penalties: {stats.get('pk_home_score','—')} : {stats.get('pk_away_score','—')}" if snap.get('shootout') else 'Shots / passes: not available from lifecycle')
+        self.commentary.setText('Read-only monitor • No AI or audio')
     def page(self, title, description):
         self.nav.addItem(title); w = QWidget(); layout = QVBoxLayout(w); layout.addWidget(label(title,'heading')); layout.addWidget(label(description,'muted')); self.pages.addWidget(w); return layout
     def busy(self, active):
         self.demo.setEnabled(not active); self.check.setEnabled(not active); self.stop.setEnabled(active)
     def start(self, module):
         if self.process.state() != QProcess.ProcessState.NotRunning: return
+        if module == 'app.demo' and self.timer.isActive(): self.toggle_monitor()
         self.module = module; self.output.clear(); self.log.clear(); self.status.setText('Running '+module); self.busy(True)
         self.process.start(sys.executable,['-X','utf8','-u','-m',module])
     def read_output(self):
@@ -105,11 +133,14 @@ class Window(QWidget):
     def show_environment(self, data):
         missing = data['missing_database_files']; profiles = data['player_profiles_present']; runtime = data['runtime_directory_present']
         self.environment.setText(f"Missing database files: {len(missing)}\nPlayer profiles: {'present' if profiles else 'missing'}\nRuntime directory: {'present' if runtime else 'missing'}\nLive capture: not verified\n"+'\n'.join(missing))
-        self.game_status.setText('Game: not connected • Local prerequisites checked'); self.nav.setCurrentRow(1)
+        if not self.timer.isActive(): self.game_status.setText('Game: local prerequisites checked')
+        self.nav.setCurrentRow(1)
     def failed(self, error):
         self.log.appendPlainText(self.process.errorString()); self.status.setText('Process error — see Logs')
         if self.process.state() == QProcess.ProcessState.NotRunning: self.busy(False)
     def closeEvent(self,event):
+        if self.ai_page.worker is not None:
+            self.status.setText("Wait for the AI connection test to finish before closing."); event.ignore(); return
         if self.process.state() != QProcess.ProcessState.NotRunning:
             self.process.kill(); self.process.waitForFinished(2000)
         super().closeEvent(event)
