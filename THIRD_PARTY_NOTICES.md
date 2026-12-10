@@ -45,6 +45,17 @@ license texts or copyright notices.
 | watchfiles        | 1.3.0      | MIT; MIT License                              | https://github.com/samuelcolvin/watchfiles                                         |
 | websockets        | 17.4       | BSD-3-Clause                                  | https://github.com/python-websockets/websockets                                    |
 
-## Desktop Dependencies — Inventory Pending
+## Desktop Dependencies — December 10, 2026
 
-PySide6 is used by the optional desktop development build. The December 9 inventory above predates desktop dependencies and must not be treated as complete. Record exact installed PySide6, Qt-related and transitive package versions, licenses and notices before distribution. See [Third-Party Review](docs/THIRD_PARTY_REVIEW.md).
+Reported by pip-licenses in the Windows development environment. These are package metadata declarations, not a verification of every bundled component.
+
+| Name | Version | Reported license | URL |
+|---|---|---|---|
+| PySide6 | 6.12.1 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only | https://pyside.org |
+| PySide6_Addons | 6.12.1 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only | https://pyside.org |
+| PySide6_Essentials | 6.12.1 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only | https://pyside.org |
+| PySide6_Pdf | 6.12.1.140 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only | https://pyside.org |
+| PySide6_WebEngine | 6.12.1.140 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only | https://pyside.org |
+| shiboken6 | 6.12.1 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only | https://pyside.org |
+
+The combined inventory contains 34 reported packages. Preserve original license texts and notices. Review actual Qt modules and bundled binaries, including PDF and WebEngine third-party components if distributed, before packaging. See [Third-Party Review](docs/THIRD_PARTY_REVIEW.md).

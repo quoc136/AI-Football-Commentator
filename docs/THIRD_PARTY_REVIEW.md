@@ -8,4 +8,4 @@ Desktop development now uses PySide6 (module-specific LGPL/GPL/commercial terms)
 
 Official references: https://docs.python.org/3/license.html ; https://www.lua.org/license.html ; https://www.sqlite.org/copyright.html ; https://doc.qt.io/qtforpython-6/commercial/index.html ; https://ai.google.dev/gemini-api/terms ; https://github.com/ollama/ollama ; https://pyinstaller.org/en/stable/license.html .
 
-The desktop dependency inventory and redistribution review are pending. No completed legal audit or packaging approval is implied.
+The desktop Python package inventory was recorded on December 10, 2026 (see [Third-Party Notices](../THIRD_PARTY_NOTICES.md)). The reported Qt package license alternatives include GPL-3.0-only; this is compatible in principle with AIFC source licensed GPL-3.0-or-later when distributed under GPLv3-compatible terms. Verify actual module licenses, corresponding source obligations, license texts, notices, and bundled third-party components (including PDF and WebEngine if shipped). The redistribution review remains pending. No completed legal audit or packaging approval is implied.
