@@ -55,7 +55,7 @@ class Integration:
         if self.worker or self.w.ai_page.worker or self.w.process.state().value != 0: return
         a=self.w.ai_page; values={k:e.text().strip() for k,e in a.fields.items()}
         if a.active_provider!='gemini' or not values.get('api_key') or not values.get('model'):
-            self.log('WARNING: Configure AI Engine first'); return
+            self.log('WARNING: Configure AI Engine first'); QMessageBox.warning(self.w,'AI Engine','Configure provider, API key and model first.'); return
         if QMessageBox.question(self.w,'External AI','Send commentary or cache requests to the configured provider? Charges may apply.')!=QMessageBox.StandardButton.Yes:return
         self.telemetry.clear()
         self.worker=LiveWorker(self.w.monitor.directory,values,a.language.currentData(),a.prompt.toPlainText(),0 if self.mute.isChecked() else self.volume.value()/100,self.device.currentData(),cache)

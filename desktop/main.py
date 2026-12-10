@@ -7,12 +7,12 @@ import sys
 from pathlib import Path
 from PySide6.QtCore import QProcess, Qt, QTimer
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout,
-    QLabel, QPushButton, QPlainTextEdit, QStackedWidget, QListWidget, QFrame, QFileDialog)
+    QLabel, QPushButton, QPlainTextEdit, QStackedWidget, QListWidget, QFrame, QFileDialog, QMessageBox)
 from .runtime_monitor import RuntimeMonitor
 from .ai_page import AIPage
 from .integration import Integration
 
-ROOT = Path(__file__).resolve().parents[1]
+from app.release_paths import PROJECT_ROOT as ROOT
 STYLE = '''
 QWidget { background: #11151c; color: #e5e7eb; font-size: 14px; }
 QFrame#card { background: #1d2530; border: 1px solid #303b48; border-radius: 10px; }
@@ -39,34 +39,39 @@ def card(layout):
 
 class Window(QWidget):
     def __init__(self):
-        super().__init__(); self.setWindowTitle('AIFC Desktop — V380 Integration'); self.resize(1000, 680)
+        super().__init__(); self.setWindowTitle('AIFC Desktop — V381 Beta'); self.resize(1000, 680)
         self.setMinimumSize(760, 540); self.setStyleSheet(STYLE)
         root = QVBoxLayout(self); root.setContentsMargins(18,18,18,12)
         root.addWidget(label('AIFC  /  Football Commentator', 'heading'))
         body = QHBoxLayout(); root.addLayout(body, 1)
         self.nav = QListWidget(); self.nav.setFixedWidth(170); body.addWidget(self.nav)
         self.pages = QStackedWidget(); body.addWidget(self.pages, 1)
-        self.status = label('Ready • Offline development', 'muted'); root.addWidget(self.status)
-        dash = self.page('Dashboard', 'Read-only runtime monitor and offline demo')
+        self.status = label('Ready • Configure AI and game', 'muted'); root.addWidget(self.status)
+        dash = self.page('Dashboard', 'Live match and commentary controls')
         self.game_status = label('Game: not connected'); self.ai_status = label('AI: disabled • Custom AI preview')
         top = card(dash); top.addWidget(self.game_status); top.addWidget(self.ai_status)
-        match = card(dash); self.match_title = label('Waiting for offline demo', 'muted'); match.addWidget(self.match_title)
+        match = card(dash); self.match_title = label('Waiting for match', 'muted'); match.addWidget(self.match_title)
         self.score = label('— : —', 'score'); self.score.setAlignment(Qt.AlignmentFlag.AlignCenter); match.addWidget(self.score)
         self.clock = label('No match data', 'muted'); self.clock.setAlignment(Qt.AlignmentFlag.AlignCenter); match.addWidget(self.clock)
         self.stats = label('Shots: —   |   Passes: —'); match.addWidget(self.stats)
         self.commentary = label('No commentary yet'); match.addWidget(self.commentary)
         row = QHBoxLayout(); dash.addLayout(row)
         self.demo = QPushButton('Run offline demo'); self.check = QPushButton('Check environment'); self.stop = QPushButton('Stop task')
-        for b in (self.demo,self.check,self.stop): row.addWidget(b)
-        self.live = QPushButton("Monitor live runtime"); dash.addWidget(self.live); dash.addStretch()
+        self.start_commentary = QPushButton("Start Commentary"); self.stop_commentary = QPushButton("Stop Commentary")
+        for b in (self.start_commentary,self.stop_commentary): row.addWidget(b)
+        self.live = QPushButton("Monitor live runtime"); dash.addStretch()
         game = self.page('Game', 'Local prerequisites and runtime monitor')
-        self.environment = label('Run Check environment to inspect local files.'); card(game).addWidget(self.environment); self.runtime_path = label(str(ROOT / "runtime")); game.addWidget(self.runtime_path); choose = QPushButton("Choose runtime directory"); game.addWidget(choose); game.addStretch()
+        self.environment = label('Run Check environment to inspect local files.'); card(game).addWidget(self.environment); self.runtime_path = label(str(ROOT / "runtime")); game.addWidget(self.runtime_path); choose = QPushButton("Choose runtime directory"); game.addWidget(choose); 
+        self.import_db = QPushButton("Import decoded database"); self.import_profiles = QPushButton("Import player profiles")
+        for b in (self.import_db,self.import_profiles,self.check,self.live,self.demo,self.stop): game.addWidget(b)
+        self.import_db.clicked.connect(self.import_database); self.import_profiles.clicked.connect(self.import_player_profiles)
+        game.addStretch()
         ai = self.page('AI Engine', 'External AI configuration'); self.ai_page = AIPage(); ai.addWidget(self.ai_page, 1)
         audio = self.page('Audio','Playback and reaction cache')
         performance = self.page('Performance','Measured process resource usage')
         settings = self.page('Settings','Application preferences')
         logs = self.page('Logs','Backend process output'); self.log = QPlainTextEdit(); self.log.setReadOnly(True); self.log.document().setMaximumBlockCount(2000); logs.addWidget(self.log,1)
-        about = self.page('About','AI Football Commentator • V380 Integration'); c = card(about); c.addWidget(label('Created by Quốc Nguyễn\nGPL-3.0-or-later\nIndependent open-source project\nVoluntary donations are optional.')); link = QLabel('<a style="color:#86efac" href="https://github.com/quoc136/AI-Football-Commentator">GitHub repository</a>'); link.setOpenExternalLinks(True); c.addWidget(link); about.addStretch()
+        about = self.page('About','AI Football Commentator • V381 Beta'); c = card(about); c.addWidget(label('Created by Quốc Nguyễn\nGPL-3.0-or-later\nIndependent open-source project\nVoluntary donations are optional.')); link = QLabel('<a style="color:#86efac" href="https://github.com/quoc136/AI-Football-Commentator">GitHub repository</a>'); link.setOpenExternalLinks(True); c.addWidget(link); about.addStretch()
         self.nav.currentRowChanged.connect(self.pages.setCurrentIndex); self.nav.setCurrentRow(0)
         self.process = QProcess(self); self.process.setWorkingDirectory(str(ROOT/'backend'))
         self.process.setProcessChannelMode(QProcess.ProcessChannelMode.SeparateChannels)
@@ -80,6 +85,28 @@ class Window(QWidget):
         self.integration = Integration(self,audio,performance,settings,logs)
         saved=self.integration.prefs.value('runtime',str(ROOT/'runtime'))
         if Path(saved).is_dir(): self.monitor=RuntimeMonitor(saved); self.runtime_path.setText(saved)
+        self.start_commentary.clicked.connect(lambda: self.integration.start(False)); self.stop_commentary.clicked.connect(self.integration.stop)
+        self.controls = QTimer(self); self.controls.setInterval(250); self.controls.timeout.connect(self.update_controls); self.controls.start(); self.update_controls()
+    def update_controls(self):
+        worker = self.integration.worker
+        task = self.process.state() != QProcess.ProcessState.NotRunning
+        self.start_commentary.setEnabled(not worker and not task and not self.ai_page.worker)
+        self.stop_commentary.setEnabled(bool(worker))
+        for b in (self.demo,self.check,self.import_db,self.import_profiles): b.setEnabled(not worker and not task)
+        self.live.setEnabled(not worker or not self.timer.isActive())
+        self.stop.setEnabled(task)
+    def import_database(self):
+        from .database_import import import_database
+        path = QFileDialog.getExistingDirectory(self, "Select decoded PESDB directory")
+        if path:
+            try: import_database(Path(path), ROOT / "pesdb/decoded"); self.environment.setText("Database imported. Run Check environment.")
+            except Exception as exc: QMessageBox.warning(self,"Database import",str(exc))
+    def import_player_profiles(self):
+        from .database_import import import_profiles
+        path, _ = QFileDialog.getOpenFileName(self,"Select player_profiles.json", "", "JSON (*.json)")
+        if path:
+            try: import_profiles(Path(path), ROOT / "backend/data/player_profiles.json"); self.environment.setText("Player profiles imported. Run Check environment.")
+            except Exception as exc: QMessageBox.warning(self,"Profile import",str(exc))
     def choose_runtime(self):
         if self.integration.worker: return
         path = QFileDialog.getExistingDirectory(self, 'Select runtime directory', str(self.monitor.directory))
@@ -114,7 +141,7 @@ class Window(QWidget):
         if self.integration.worker or self.process.state() != QProcess.ProcessState.NotRunning: return
         if module == 'app.demo' and self.timer.isActive(): self.toggle_monitor()
         self.module = module; self.output.clear(); self.log.clear(); self.status.setText('Running '+module); self.busy(True)
-        self.process.start(sys.executable,['-X','utf8','-u','-m',module])
+        self.process.start(sys.executable, ['--offline-task', module] if getattr(sys, 'frozen', False) else ['-X','utf8','-u','-m',module])
     def read_output(self):
         data = bytes(self.process.readAllStandardOutput()); self.output.extend(data); self.integration.log(data.decode('utf8',errors='replace').rstrip()) if data else None
     def read_error(self):

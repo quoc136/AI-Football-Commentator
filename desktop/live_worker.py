@@ -8,6 +8,7 @@ from PySide6.QtCore import QThread, Signal
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "backend") not in sys.path:
     sys.path.insert(0, str(ROOT / "backend"))
+from app.release_paths import RESOURCE_ROOT, USER_ROOT
 from app.native_audio import AIConfig
 from app.providers.gemini import GeminiAudio
 from app.single_match import SingleMatch
@@ -28,9 +29,9 @@ class LiveWorker(QThread):
         self.loop = self.task = None
     def config(self):
         language, prompt = self.settings
-        return AIConfig(self.values['model'], self.values.get('voice',''), prompt or (ROOT/'backend/config/prompts/default.txt').read_text(encoding='utf-8-sig'), language, 'gemini', True)
+        return AIConfig(self.values['model'], self.values.get('voice',''), prompt or (RESOURCE_ROOT/'backend/config/prompts/default.txt').read_text(encoding='utf-8-sig'), language, 'gemini', True)
     def cache(self, config):
-        return ReactionCache(config, ROOT/'backend/config/reaction_cache')
+        return ReactionCache(config, USER_ROOT/'reaction_cache' if getattr(sys, 'frozen', False) else ROOT/'backend/config/reaction_cache')
     def run(self):
         try: asyncio.run(self.run_async())
         except asyncio.CancelledError: pass

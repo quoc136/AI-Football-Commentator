@@ -5,7 +5,7 @@ from pathlib import Path
 from collections import defaultdict
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+from ..release_paths import PROJECT_ROOT
 
 DATABASE_DIR = PROJECT_ROOT / "pesdb" / "decoded"
 

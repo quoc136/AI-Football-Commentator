@@ -1,0 +1,4 @@
+-r requirements.txt
+-r requirements-desktop.txt
+-r requirements-gemini.txt
+pyinstaller==6.22.3
